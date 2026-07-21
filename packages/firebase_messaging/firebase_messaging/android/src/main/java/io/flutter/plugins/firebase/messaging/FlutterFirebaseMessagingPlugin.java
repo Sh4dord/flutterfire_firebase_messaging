@@ -41,6 +41,7 @@ import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
 import io.flutter.plugin.common.PluginRegistry.NewIntentListener;
 import io.flutter.plugins.firebase.core.FlutterFirebasePlugin;
+import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
@@ -754,6 +755,17 @@ public class FlutterFirebaseMessagingPlugin
   private static String getMessageId(@NonNull Bundle extras) {
     String messageId = extras.getString("google.message_id");
     if (messageId == null) messageId = extras.getString("message_id");
+
+    // Check if notification has been sent by FlutterCallKitIncoming ?
+    Bundle call = extras.getBundle("EXTRA_CALLKIT_CALL_DATA");
+    if (call != null) {
+      Serializable s = call.getSerializable("EXTRA_CALLKIT_EXTRA");
+      if (s instanceof HashMap) {
+        @SuppressWarnings("unchecked")
+        HashMap<String, String> data = (HashMap<String, String>) s;
+        messageId = data.get("message_id");
+      }
+    }
     return messageId;
   }
 
